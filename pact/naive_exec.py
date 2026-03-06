@@ -6,7 +6,10 @@ import sys
 import warnings
 import math
 from pact.operation import Operation
-import multiprocess as mp
+try:
+    import multiprocess as mp
+except ImportError:  # pragma: no cover - fallback for minimal envs
+    import multiprocessing as mp
 from gmpy2 import mpz, mpq
 
 

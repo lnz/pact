@@ -1,15 +1,37 @@
 import warnings
+import os
+import shutil
 from subprocess import Popen, PIPE
 import networkx as nx
 import json
-import multiprocess
+try:
+    import multiprocess
+except ImportError:  # pragma: no cover - fallback for minimal envs
+    import multiprocessing as multiprocess
 
 from pact.hypergraph import HyperGraph
 import pact.jointree as jt
 import pact.treedecomp as td
 
 
-BALGO_PATH = 'lib/BalancedGo/BalancedGo'
+BALGO_PATH = os.environ.get("PACT_BALGO_PATH", "lib/BalancedGo/BalancedGo")
+
+
+def _doctor_hint():
+    return "Run `python -m pact.doctor --strict` for guided setup checks."
+
+
+def _ensure_balgo_binary():
+    balgo = os.path.expanduser(BALGO_PATH)
+    if os.path.isfile(balgo) and os.access(balgo, os.X_OK):
+        return balgo
+    on_path = shutil.which("BalancedGo")
+    if on_path:
+        return on_path
+    raise RuntimeError(
+        "BalancedGo binary not found. Set PACT_BALGO_PATH or bootstrap native dependencies. "
+        + _doctor_hint()
+    )
 
 
 def _make_edge_conversion_map(G):
@@ -24,11 +46,12 @@ def _make_edge_conversion_map(G):
 
 def _rawHTD(G, ecmap):
     """Gets a raw hypertree decomp from BalancedGo."""
-    balgo = Popen([BALGO_PATH, '-shellio',
+    balgo_path = _ensure_balgo_binary()
+    balgo = Popen([balgo_path, '-shellio',
                    '-exact',  # '-width', '2',
                    '-heuristic', '1',
                    '-local', '-complete'],
-                  shell=False, stdin=PIPE, stdout=PIPE)
+                  shell=False, stdin=PIPE, stdout=PIPE, stderr=PIPE)
 
     # write hg on stdin
     for ename, e in ecmap.items():
@@ -37,8 +60,21 @@ def _rawHTD(G, ecmap):
     balgo.stdin.close()
 
     # get output
-    # TODO: add error handling
-    htd = json.loads(balgo.stdout.readline())
+    raw = balgo.stdout.readline()
+    if not raw:
+        stderr = balgo.stderr.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            "BalancedGo did not return a decomposition payload. "
+            f"stderr={stderr!r}. {_doctor_hint()}"
+        )
+    try:
+        htd = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        stderr = balgo.stderr.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            "Failed to parse BalancedGo output as JSON. "
+            f"stdout={raw!r}, stderr={stderr!r}. {_doctor_hint()}"
+        ) from exc
 
     decomp = td.td_from_BalGo_json(htd, ecmap)
     for node in decomp.nodes():

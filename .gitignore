@@ -2,3 +2,12 @@ __pycache__
 .DS_Store
 *~
 .venv/
+lib/nauty/
+lib/BalancedGo/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+site/
+dist/
+build/
+*.egg-info/

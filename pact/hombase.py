@@ -3,7 +3,10 @@ Functions for computing the homomorphism base
 """
 import networkx as nx
 # we use igraph for computing the automorphism number, kinda ugly but fast
-import igraph as ig
+try:
+    import igraph as ig
+except ImportError:  # pragma: no cover - optional acceleration
+    ig = None
 import math
 import pact.util as util
 try:
@@ -17,8 +20,11 @@ from gmpy2 import mpq
 
 
 def num_automorphisms(G):
-    igG = ig.Graph.from_networkx(G.graph)
-    return ig.automorphisms._count_automorphisms_vf2(igG)
+    if ig is not None:
+        igG = ig.Graph.from_networkx(G.graph)
+        return ig.automorphisms._count_automorphisms_vf2(igG)
+    matcher = nx.algorithms.isomorphism.GraphMatcher(G.graph, G.graph)
+    return sum(1 for _ in matcher.isomorphisms_iter())
 
 
 def partition_product(rho):
@@ -98,7 +104,11 @@ def hombase_coeffs_nauty(G, spasm_space,
                          skip_bidirected=True,
                          expand_space=False):
     if pynauty is None:
-        raise ImportError("pynauty is not installed. Please install it to use this feature. You can use the slightly slower `hombase_coeffs` method instead.")
+        raise ImportError(
+            "pynauty is not installed. Install optional nauty support, "
+            "or use the slower `hombase_coeffs` method. "
+            "Run `python -m pact.doctor --strict` for setup checks."
+        )
     # Maintains the sum term over all partition products for
     # partitions that are isomorphic to graph in key of dictionary
     partition_base = dict()

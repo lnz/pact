@@ -1,0 +1,14 @@
+site_name: PACT Documentation
+repo_name: pact-toolkit
+site_description: Public documentation for the Pattern Counting Toolkit.
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Support Policy: support-policy.md
+  - Quickstart: quickstart.md
+  - Native Dependencies: native-dependencies.md
+  - API: api.md
+  - Tutorials: tutorials.md
+  - Troubleshooting: troubleshooting.md

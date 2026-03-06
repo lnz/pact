@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pact-toolkit"
+version = "0.2.0"
+description = "PACT: Pattern Counting Toolkit for exact graph pattern counting"
+readme = "README.md"
+# Policy: lower bound is oldest CI-tested runtime; upper bound is next
+# minor after newest CI-tested runtime.
+requires-python = ">=3.9,<3.15"
+license = { file = "LICENSE" }
+authors = [{ name = "PACT contributors" }]
+dependencies = [
+  # Policy: major-version caps only, unless we know a stricter cap is required.
+  "pandas>=1.5,<3",
+  "networkx>=2.8,<4",
+  "igraph>=0.10,<1.0",
+  "rich[jupyter]>=13.0",
+  "dill>=0.3",
+  "matplotlib>=3.6,<4",
+  "multiprocess>=0.70",
+  "more-itertools>=10.0",
+  "jupyter>=1.0",
+  "numpy>=1.24,<3",
+  "gmpy2>=2.1",
+  "pynauty>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "flake8>=7.0",
+]
+docs = [
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5",
+]
+
+[project.scripts]
+pact-doctor = "pact.doctor:main"
+
+[tool.setuptools]
+packages = ["pact", "pact.labeled", "settings"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.flake8]
+max-line-length = 100
+ignore = ["F403"]

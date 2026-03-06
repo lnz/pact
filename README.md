@@ -1,30 +1,43 @@
-# PACT --  A Pattern Counting Toolkit
-This is a toolkit for exact pattern counting, in particular, PACT currently supports exact subgraph counting for undirected and directed graphs.
+# PACT: Pattern Counting Toolkit
 
-Once everything has been set up (see below) we recommend to run
-```sh
-pipenv run jupyter notebook
+PACT is a Python toolkit for exact graph pattern counting, including directed and undirected subgraph counting workflows.
+
+## Quickstart
+
+```bash
+./scripts/bootstrap.sh
+python -m pact.doctor --strict
+python ./scripts/quickstart.py
 ```
 
+## Documentation
 
-## Installation
-Necessary dependencies that are not installed automatically:
-    - A working C compile chain
-    - [go](https://go.dev/)
-    - python 3.10 and pipenv
- 
-The rudimentary `setup.sh` script should set everything else up.
+- Local docs source: `docs/`
+- Build and serve docs locally:
 
-### Pynauty issues
-The standard installation of `pynauty` doens't seem to work everywhere at the moment. If you are having problems with functionality that depends on nauty you can try the following in your work dir to reinstall pynauty in a more reliable way.
-```sh
-pipenv shell
-pip uninstall pynauty
-pip install --no-binary pynauty pynauty
+```bash
+python -m pip install -e '.[docs]'
+mkdocs serve
 ```
 
-### Using PACT
+## Public API
 
-The included jupyer notebooks illustrate example usage. In particular, the notebook titled  `Tutorial 1` provides a documented introduction to the main components of the software.
+End-user v1 API lives in `pact.simple`:
 
-See also [https://github.com/ejin700/hombasis-gnn](https://github.com/ejin700/hombasis-gnn) for various examples of usage.
+- `setup_pattern_for_homcount(...)`
+- `count_homs(...)`
+
+Low-level modules are considered internal/advanced.
+
+## Notebooks
+
+Existing notebooks remain available for exploratory workflows:
+
+- `Tutorial 1 -- The Basics.ipynb`
+- `Standard Counting.ipynb`
+- `Standard Precomputations.ipynb`
+- `Treelets -- Generate Raw Graphs.ipynb`
+
+## Version Policy
+
+Support-window and dependency-bound rationale is documented in [docs/support-policy.md](/Users/lnz/code/pacttest/docs/support-policy.md).

@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+      - name: Lint strict
+        run: ./scripts/lint_strict.sh
+      - name: Lint legacy (advisory)
+        run: ./scripts/lint_legacy.sh legacy-flake8-report.txt
+      - name: Upload legacy lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-flake8-report-py${{ matrix.python-version }}
+          path: legacy-flake8-report.txt
+      - name: Unit tests
+        run: pytest -q
+
+  bootstrap-healthcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Bootstrap native dependencies
+        run: |
+          python ./scripts/bootstrap.py --python python --no-install --no-healthcheck
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+      - name: Doctor strict
+        run: python -m pact.doctor --strict

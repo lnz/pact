@@ -1,11 +1,22 @@
-import networkx as nx
-from pact.graphwrapper import GraphWrapper
-import pandas as pd
-from pact.balgowrapper import balgo_multitry_for_cheapest_decomp
-from pact.planner import node_to_ops
-from pact.treedecomp import td_nodes_it
-from pact.naive_exec import naive_pandas_plan_exec, naive_pandas_homcount, naive_pandas_plan_exec_weighted
+"""Public v1 API for homomorphism counting.
 
+This module is the supported user-facing entrypoint.
+Low-level modules in :mod:`pact` are considered internal/advanced.
+"""
+
+import warnings
+import networkx as nx
+import pandas as pd
+
+from pact.balgowrapper import balgo_multitry_for_cheapest_decomp
+from pact.graphwrapper import GraphWrapper
+from pact.treedecomp import td_nodes_it
+from pact.planner import node_to_ops
+from pact.naive_exec import (
+    naive_pandas_homcount,
+    naive_pandas_plan_exec,
+    naive_pandas_plan_exec_weighted,
+)
 
 
 def _Graph2DF(G):
@@ -47,6 +58,16 @@ def _guarantee_v_in_root(td, v):
 
 
 def setup_pattern_for_homcount(F, threads=1, retries=5):
+    """Precompute decomposition and execution plan for a pattern graph.
+
+    Args:
+        F: Pattern graph as ``networkx.Graph`` or ``GraphWrapper``.
+        threads: Number of worker processes used when searching decompositions.
+        retries: Number of decomposition search attempts.
+
+    Returns:
+        ``GraphWrapper`` with populated ``td`` and ``plan``.
+    """
     if type(F) == nx.Graph:
         F = GraphWrapper(F)
     assert type(F) == GraphWrapper
@@ -56,6 +77,18 @@ def setup_pattern_for_homcount(F, threads=1, retries=5):
 
 
 def count_homs(F, G, weight_df=None, per_vertex=True):
+    """Count homomorphisms from pattern graph ``F`` to host graph ``G``.
+
+    Args:
+        F: Pattern graph as ``networkx.Graph`` or ``GraphWrapper``.
+        G: Host graph as ``networkx.Graph`` or ``GraphWrapper``.
+        weight_df: Optional weight table for weighted counting.
+        per_vertex: If ``True`` returns mapping of host vertex -> count.
+            If ``False`` returns aggregate count.
+
+    Returns:
+        ``dict`` when ``per_vertex=True`` and ``int``/numeric aggregate otherwise.
+    """
     if type(F) == nx.Graph:
         F = GraphWrapper(F)
     if type(G) == nx.Graph:
@@ -89,3 +122,24 @@ def count_homs(F, G, weight_df=None, per_vertex=True):
             return finalcount.sum()
         else:
             return naive_pandas_homcount(F, dfG)
+
+
+def setup_pattern(F, threads=1, retries=5):
+    """Deprecated alias for ``setup_pattern_for_homcount``."""
+    warnings.warn(
+        "setup_pattern is deprecated. "
+        "Use pact.simple.setup_pattern_for_homcount.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return setup_pattern_for_homcount(F, threads=threads, retries=retries)
+
+
+def homcount(F, G, weight_df=None, per_vertex=True):
+    """Deprecated alias for ``count_homs``."""
+    warnings.warn(
+        "homcount is deprecated. Use pact.simple.count_homs.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return count_homs(F, G, weight_df=weight_df, per_vertex=per_vertex)

@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible bug in PACT
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug report.
+        Please include diagnostics output so setup/runtime issues are easier to triage.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include exact commands and inputs.
+      placeholder: |
+        1. ./scripts/bootstrap.sh
+        2. python -m pact.doctor --strict
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: pact-doctor output
+      description: Paste output of `python -m pact.doctor --strict`.
+    validations:
+      required: true

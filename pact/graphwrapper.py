@@ -78,7 +78,10 @@ class GraphWrapper:
         try:
             import pact.nautyhelper as nautyhelper  # Import here to make it optional
         except ImportError:
-            raise ImportError("pynauty is not installed. Please install it to use this feature.")
+            raise ImportError(
+                "pynauty is not installed. Install optional nauty support and rerun. "
+                "Run `python -m pact.doctor --strict` for setup checks."
+            )
         
         if self.nauty_graph is not None:
             return True
